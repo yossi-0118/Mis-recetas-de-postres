@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis recetas de postres</title>
+<style>
+:root{
+  --pink:#ff9ecf; --pink-soft:#ffd6ec; --blue:#a8d8ff; --blue-soft:#d6ecff;
+  --purple:#c9a7eb; --purple-soft:#e8d6ff; --ink:#4a2b5a; --ink-soft:#7a5a8a;
+  --card:#fffafc; --line:#ecd9f2; --accent:#e86fb0; --accent-dark:#c94f92;
+  --green:#7bc8a4; --gold:#f2c14e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--pink-soft) 0%,var(--blue-soft) 45%,var(--purple-soft) 100%);
+  min-height:100vh}
+header{background:linear-gradient(120deg,#ffb3dd,#c9a7eb 55%,#a8d8ff);padding:22px 16px 14px;text-align:center;border-bottom:4px solid #fff}
+header .art{display:flex;justify-content:center;gap:10px;align-items:flex-end}
+header h1{font-family:Georgia,'Times New Roman',serif;font-size:1.9rem;color:#5b2a6e;margin-top:8px}
+header p{color:#6d4a7d;font-size:.95rem;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(90,40,110,.08)}
+.btn{display:inline-block;border:0;border-radius:999px;padding:10px 18px;font-size:1rem;cursor:pointer;font-weight:600}
+.btn-pink{background:var(--accent);color:#fff}
+.btn-pink:hover{background:var(--accent-dark)}
+.btn-ghost{background:#fff;border:2px solid var(--purple);color:var(--ink)}
+.btn-small{padding:6px 12px;font-size:.9rem}
+.btn-danger{background:#fff;border:2px solid #e57373;color:#c62828}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+.searchrow{display:flex;gap:8px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:2px solid var(--purple);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--purple);color:#fff}
+.recipe-card{display:flex;gap:12px;cursor:pointer;align-items:center}
+.recipe-card img{width:84px;height:84px;object-fit:cover;border-radius:14px;flex-shrink:0;background:var(--pink-soft)}
+.recipe-card .thumb{width:84px;height:84px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,var(--pink-soft),var(--purple-soft));display:flex;align-items:center;justify-content:center;font-size:2rem}
+.recipe-card h3{font-size:1.1rem}
+.recipe-card .meta{color:var(--ink-soft);font-size:.88rem;margin-top:4px}
+.fav{color:#e86fb0;font-size:1.2rem;cursor:pointer;background:none;border:0;padding:2px 6px}
+.empty{text-align:center;padding:36px 10px;color:var(--ink-soft)}
+.empty .big{font-size:3rem;margin-bottom:8px}
+h2{font-family:Georgia,serif;color:#5b2a6e;margin-bottom:8px}
+.detail-photo{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-bottom:12px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.checkrow input{width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:var(--accent)}
+.checkrow.done span{text-decoration:line-through;color:var(--ink-soft)}
+.macro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
+.macro-grid .m{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 4px}
+.macro-grid .m b{display:block;font-size:1.15rem}
+.macro-grid .m small{color:var(--ink-soft)}
+.bar{height:14px;border-radius:999px;overflow:hidden;display:flex;background:#f0e6f5;margin:8px 0}
+.bar div{height:100%}
+.legend{font-size:.85rem;color:var(--ink-soft);display:flex;gap:12px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.ing-card{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.ing-card .row{display:flex;gap:8px}
+.ing-card .row>*{flex:1}
+.ing-card .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.ing-card .macros label{margin:0;font-size:.8rem;font-weight:500}
+.ing-card .macros input{padding:6px 8px;font-size:.9rem}
+.badge{display:inline-block;font-size:.75rem;background:var(--purple-soft);border-radius:999px;padding:2px 10px;margin-left:6px;color:#5b2a6e}
+.add-big{width:100%;border:2px dashed var(--purple);background:#fff;color:var(--ink);border-radius:14px;padding:12px;font-size:1rem;font-weight:700;cursor:pointer;margin:6px 0 12px}
+.add-big:hover{background:var(--purple-soft)}
+.scan-box{border:2px dashed var(--pink);border-radius:14px;padding:12px;background:#fff5fa;margin-bottom:12px}
+.scan-box video{width:100%;border-radius:12px;background:#000}
+.photo-box{border:2px dashed var(--blue);border-radius:14px;padding:12px;background:#f4faff;margin-bottom:12px}
+.note{font-size:.88rem;color:var(--ink-soft)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.hidden{display:none!important}
+.progress{font-size:.9rem;color:var(--ink-soft);margin-top:6px}
+footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="art">
+    <!-- Sirena con pastel, Beerus (gato oscuro) y Nana (gata blanca con manchas) -->
+    <svg width="86" height="86" viewBox="0 0 100 100" aria-label="Beerus">
+      <ellipse cx="50" cy="88" rx="30" ry="8" fill="#3a3a4d"/>
+      <path d="M20 88 Q15 55 35 48 Q50 43 65 48 Q85 55 80 88 Z" fill="#4a4a63"/>
+      <circle cx="50" cy="38" r="17" fill="#4a4a63"/>
+      <path d="M36 26 L34 12 L46 20 Z M64 26 L66 12 L54 20 Z" fill="#4a4a63"/>
+      <circle cx="43" cy="38" r="2.4" fill="#ffd6ec"/><circle cx="57" cy="38" r="2.4" fill="#ffd6ec"/>
+      <circle cx="44" cy="36" r="1.6" fill="#fff"/><circle cx="56" cy="36" r="1.6" fill="#fff"/>
+      <path d="M47 44 Q50 47 53 44" stroke="#ffd6ec" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M30 60 Q50 70 70 60" stroke="#ffd6ec" stroke-width="2" fill="none" opacity=".5"/>
+    </svg>
+    <svg width="120" height="110" viewBox="0 0 120 120" aria-label="Sirena con pastel">
+      <path d="M60 18 Q30 18 28 48 Q26 70 40 84 Q50 94 60 94 Q70 94 80 84 Q94 70 92 48 Q90 18 60 18Z" fill="#ffb3dd"/>
+      <circle cx="60" cy="40" r="16" fill="#ffe3c2"/>
+      <path d="M44 40 Q42 20 60 16 Q78 20 76 40 Q76 30 66 28 Q60 26 54 28 Q44 30 44 40Z" fill="#ff8fc7"/>
+      <path d="M44 40 Q40 58 46 66 M76 40 Q80 58 74 66" stroke="#ff8fc7" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="54" cy="40" r="2" fill="#4a2b5a"/><circle cx="66" cy="40" r="2" fill="#4a2b5a"/>
+      <path d="M56 48 Q60 51 64 48" stroke="#e86fb0" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M60 56 Q58 66 60 76 Q62 66 60 56Z" fill="#a8d8ff"/>
+      <path d="M60 76 Q40 100 34 116 L86 116 Q80 100 60 76Z" fill="#7ec8e3"/>
+      <path d="M44 104 Q52 98 60 104 Q68 98 76 104" stroke="#5bb8d6" stroke-width="2" fill="none"/>
+      <ellipse cx="60" cy="112" rx="26" ry="6" fill="#fff"/>
+      <rect x="42" y="96" width="36" height="14" rx="4" fill="#8b5a2b"/>
+      <rect x="42" y="92" width="36" height="6" rx="3" fill="#fff"/>
+      <rect x="56" y="84" width="3" height="10" fill="#f2c14e"/>
+      <circle cx="57.5" cy="82" r="3" fill="#ffb347"/>
+    </svg>
+    <svg width="86" height="86" viewBox="0 0 100 100" aria-label="Nana">
+      <ellipse cx="50" cy="88" rx="30" ry="8" fill="#fff"/>
+      <path d="M20 88 Q15 55 35 48 Q50 43 65 48 Q85 55 80 88 Z" fill="#fff"/>
+      <path d="M62 48 Q78 52 80 66 Q70 62 62 56Z" fill="#3a3a4d"/>
+      <circle cx="50" cy="38" r="17" fill="#fff"/>
+      <path d="M36 26 L34 12 L46 20 Z M64 26 L66 12 L54 20 Z" fill="#fff"/>
+      <path d="M62 24 Q70 28 70 38 Q64 34 60 30Z" fill="#3a3a4d"/>
+      <circle cx="43" cy="38" r="2.4" fill="#7a5a8a"/><circle cx="57" cy="38" r="2.4" fill="#7a5a8a"/>
+      <circle cx="44" cy="36" r="1.6" fill="#4a2b5a"/><circle cx="56" cy="36" r="1.6" fill="#4a2b5a"/>
+      <path d="M47 44 Q50 47 53 44" stroke="#e86fb0" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <h1>Mis recetas de postres</h1>
+  <p>El recetario de Viky · fresa gótico pastel · con Beerus y Nana</p>
+</header>
+<main>
+  <!-- LISTA -->
+  <section id="view-list" class="view active">
+    <div class="searchrow">
+      <input id="search" type="search" placeholder="Buscar por nombre o ingrediente…" oninput="renderList()">
+      <button class="btn btn-pink" onclick="openForm()">+ Nueva receta</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="recipe-list"></div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="view-detail" class="view">
+    <button class="btn btn-ghost btn-small" onclick="showView('view-list')">← Volver a mis recetas</button>
+    <div class="card" style="margin-top:12px" id="detail"></div>
+  </section>
+
+  <!-- FORMULARIO -->
+  <section id="view-form" class="view">
+    <button class="btn btn-ghost btn-small" onclick="showView('view-list')">← Cancelar</button>
+    <div class="card" style="margin-top:12px">
+      <h2 id="form-title">Nueva receta</h2>
+
+      <div class="photo-box">
+        <b>¿La tienes en foto o captura?</b>
+        <p class="note">Sube la foto o captura de una receta y la app lee sus ingredientes y su paso a paso para llenar el formulario. Tú solo revisas, corriges lo que haga falta y guardas. La foto solo se lee, no se guarda como foto del postre.</p>
+        <input type="file" id="ocr-files" accept="image/*" multiple style="margin-top:8px">
+        <button class="btn btn-ghost btn-small" style="margin-top:8px" onclick="readRecipeFromPhoto()">Leer receta de la foto</button>
+        <div class="progress" id="ocr-progress"></div>
+      </div>
+
+      <label for="f-title">Nombre de la receta</label>
+      <input id="f-title" placeholder="Ej. Ganache de chocolate">
+      <div class="row" style="display:flex;gap:8px">
+        <div style="flex:1"><label for="f-category">Categoría</label>
+          <select id="f-category">
+            <option>Pasteles</option><option>Galletas</option><option>Flanes y gelatinas</option>
+            <option>Helados</option><option>Cubiertas</option><option>Pan dulce</option><option>Otros</option>
+          </select></div>
+        <div style="flex:1"><label for="f-time">Tiempo (min)</label><input id="f-time" type="number" min="0" value="30"></div>
+        <div style="flex:1"><label for="f-servings">Porciones</label><input id="f-servings" type="number" min="1" value="8"></div>
+      </div>
+
+      <label>Foto del postre (opcional)</label>
+      <input type="file" id="f-photo" accept="image/*">
+      <div id="photo-preview" style="margin-top:8px"></div>
+
+      <h2 style="margin-top:18px">Ingredientes</h2>
+      <div class="scan-box">
+        <b>Escanear código de barras</b>
+        <p class="note">Apunta la cámara al código del producto, sube una foto del código o escribe los números. La app busca su nombre y macros en Open Food Facts.</p>
+        <div class="toolbar">
+          <button class="btn btn-pink btn-small" onclick="startScanner()">📷 Escanear con cámara</button>
+          <button class="btn btn-ghost btn-small" onclick="document.getElementById('barcode-photo').click()">🖼️ Foto del código</button>
+          <input type="file" id="barcode-photo" accept="image/*" class="hidden" onchange="scanBarcodePhoto(this)">
+        </div>
+        <video id="scanner-video" class="hidden" autoplay playsinline muted></video>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="barcode-manual" inputmode="numeric" placeholder="Escribe el código de barras">
+          <button class="btn btn-ghost btn-small" onclick="lookupBarcode(document.getElementById('barcode-manual').value.trim())">Buscar</button>
+        </div>
+        <div class="progress" id="barcode-status"></div>
+        <button class="btn btn-ghost btn-small hidden" id="stop-scan" onclick="stopScanner()">Detener cámara</button>
+      </div>
+
+      <p class="note"><b>Ingredientes comunes</b> (valores aproximados por 100 g, editables):</p>
+      <div class="chips" id="common-chips" style="margin-top:6px"></div>
+
+      <div id="ingredients"></div>
+      <button class="add-big" onclick="addIngredient()">＋ Agregar otro ingrediente</button>
+
+      <div class="card" style="background:#fdf6ff">
+        <h2 style="margin-bottom:4px">Conteo de macros</h2>
+        <p class="note">Se calcula en vivo con los ingredientes y sus gramos.</p>
+        <div id="macro-live"></div>
+      </div>
+
+      <h2 style="margin-top:18px">Preparación</h2>
+      <div id="steps"></div>
+      <button class="add-big" onclick="addStep()">＋ Agregar otro paso</button>
+
+      <label for="f-notes">Notas</label>
+      <textarea id="f-notes" rows="2" placeholder="Tips, trucos, qué cambiar la próxima vez…"></textarea>
+
+      <div class="toolbar">
+        <button class="btn btn-pink" onclick="saveRecipe()">💾 Guardar receta</button>
+        <button class="btn btn-ghost" onclick="showView('view-list')">Cancelar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Mis recetas de postres · v1.0.0 · Las recetas se guardan en este navegador</footer>
+<script>
+/* ===== Datos ===== */
+const LS_KEY = 'misRecetasDePostres.v1';
+const CATEGORIES = ['Pasteles','Galletas','Flanes y gelatinas','Helados','Cubiertas','Pan dulce','Otros'];
+/* Macros aproximados por 100 g (o ml): kcal, proteína, carbos, grasa, fibra, azúcares */
+const COMMON = [
+  {name:'Harina de trigo',kcal:364,protein:10.3,carbs:76.3,fat:1.0,fiber:2.7,sugars:0.3},
+  {name:'Azúcar',kcal:387,protein:0,carbs:100,fat:0,fiber:0,sugars:100},
+  {name:'Mantequilla',kcal:717,protein:0.9,carbs:0.1,fat:81.1,fiber:0,sugars:0.1},
+  {name:'Crema para batir',kcal:340,protein:2.8,carbs:2.8,fat:36,fiber:0,sugars:2.8},
+  {name:'Leche entera',kcal:61,protein:3.2,carbs:4.8,fat:3.3,fiber:0,sugars:4.8},
+  {name:'Huevo',kcal:143,protein:12.6,carbs:1.1,fat:9.5,fiber:0,sugars:1.1},
+  {name:'Cacao en polvo natural sin azúcar',kcal:228,protein:19.6,carbs:57.9,fat:13.7,fiber:37,sugars:1.8},
+  {name:'Cocoa en polvo sin azúcar (alcalinizada)',kcal:220,protein:18.1,carbs:58.3,fat:13.1,fiber:29.8,sugars:1.8},
+  {name:'Chocolate oscuro 70%',kcal:598,protein:7.9,carbs:45.9,fat:42.6,fiber:10.9,sugars:24},
+  {name:'Queso crema',kcal:342,protein:6.2,carbs:4.1,fat:34.2,fiber:0,sugars:4.1},
+  {name:'Leche condensada',kcal:321,protein:7.9,carbs:54.4,fat:8.7,fiber:0,sugars:54.4},
+  {name:'Vainilla (extracto)',kcal:288,protein:0.1,carbs:12.7,fat:0.1,fiber:0,sugars:12.7},
+  {name:'Aceite vegetal',kcal:884,protein:0,carbs:0,fat:100,fiber:0,sugars:0},
+  {name:'Fresa',kcal:32,protein:0.7,carbs:7.7,fat:0.3,fiber:2,sugars:4.9},
+  {name:'Plátano',kcal:89,protein:1.1,carbs:22.8,fat:0.3,fiber:2.6,sugars:12.2},
+  {name:'Yogur griego natural',kcal:59,protein:10,carbs:3.6,fat:0.4,fiber:0,sugars:3.2}
+];
+const SEED = [{
+  id:1, title:'Ganache chocolate', category:'Cubiertas', timeMinutes:10, servings:10,
+  favorite:false, photoUrl:null,
+  notes:'Tip: hacerlo un día antes y batir antes de usar mejora la consistencia del ganache',
+  ingredientsDetail:[
+    {name:'Crema para batir',amount:200,unit:'ml',kcalPer100:340,proteinPer100:2.8,carbsPer100:2.8,fatPer100:36,fiberPer100:0,sugarsPer100:2.8,source:'comun',brand:'',barcode:null},
+    {name:'Azúcar (opcional)',amount:15,unit:'g',kcalPer100:387,proteinPer100:0,carbsPer100:100,fatPer100:0,fiberPer100:0,sugarsPer100:100,source:'comun',brand:'',barcode:null},
+    {name:'Mantequilla',amount:25,unit:'g',kcalPer100:717,proteinPer100:0.9,carbsPer100:0.1,fatPer100:81.1,fiberPer100:0,sugarsPer100:0.1,source:'comun',brand:'',barcode:null},
+    {name:'Cocoa en polvo sin azúcar (alcalinizada)',amount:45,unit:'g',kcalPer100:220,proteinPer100:18.1,carbsPer100:58.3,fatPer100:13.1,fiberPer100:29.8,sugarsPer100:1.8,source:'comun',brand:'',barcode:null}
+  ],
+  steps:['Calentar la crema para batir de 30s en 30s hasta que esté caliente.','Agregar la cocoa en polvo e integrar.','Agregar la vainilla.','Agregar mantequilla derretida a la mezcla.','Corroborar dulzor y si es necesario agregar azúcar.','Dejar enfriar durante varias horas o toda la noche para mejorar textura.'],
+  updatedAt:'2026-12-27T02:47:25.939Z'
+}];
+let recipes = load();
+let currentFilter = 'Todas';
+let editingId = null;
+let formPhoto = null;
+let scanStream = null, scanRaf = null;
+
+function load(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const d = JSON.parse(raw); if(Array.isArray(d) && d.length) return d; } }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function persist(){ localStorage.setItem(LS_KEY, JSON.stringify(recipes)); }
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ===== Macros ===== */
+function calcMacros(list, servings){
+  const t = {kcal:0,protein:0,carbs:0,fat:0,fiber:0,sugars:0};
+  (list||[]).forEach(i=>{
+    const f = (Number(i.amount)||0)/100;
+    t.kcal += (Number(i.kcalPer100)||0)*f; t.protein += (Number(i.proteinPer100)||0)*f;
+    t.carbs += (Number(i.carbsPer100)||0)*f; t.fat += (Number(i.fatPer100)||0)*f;
+    t.fiber += (Number(i.fiberPer100)||0)*f; t.sugars += (Number(i.sugarsPer100)||0)*f;
+  });
+  const n = Math.max(1, Number(servings)||1);
+  return {total:t, per:{kcal:t.kcal/n,protein:t.protein/n,carbs:t.carbs/n,fat:t.fat/n,fiber:t.fiber/n,sugars:t.sugars/n}};
+}
+function macroHTML(m, servings){
+  const r = v => Math.round(v*10)/10;
+  const p = m.total.protein*4, c = m.total.carbs*4, f = m.total.fat*9, sum = Math.max(1,p+c+f);
+  return `<div class="macro-grid">
+    <div class="m"><b>${r(m.per.kcal)}</b><small>kcal / porción</small></div>
+    <div class="m"><b>${r(m.per.protein)} g</b><small>proteína / porción</small></div>
+    <div class="m"><b>${r(m.per.carbs)} g</b><small>carbos / porción</small></div>
+    <div class="m"><b>${r(m.per.fat)} g</b><small>grasa / porción</small></div>
+    <div class="m"><b>${r(m.per.fiber)} g</b><small>fibra / porción</small></div>
+    <div class="m"><b>${r(m.per.sugars)} g</b><small>azúcares / porción</small></div>
+  </div>
+  <p class="note">Total de la receta: ${r(m.total.kcal)} kcal · ${r(m.total.protein)} g proteína · ${r(m.total.carbs)} g carbos · ${r(m.total.fat)} g grasa (${servings} porciones)</p>
+  <div class="bar"><div style="width:${p/sum*100}%;background:#e86fb0"></div><div style="width:${c/sum*100}%;background:#a8d8ff"></div><div style="width:${f/sum*100}%;background:#f2c14e"></div></div>
+  <div class="legend"><span><span class="dot" style="background:#e86fb0"></span>Proteína ${Math.round(p/sum*100)}%</span><span><span class="dot" style="background:#a8d8ff"></span>Carbos ${Math.round(c/sum*100)}%</span><span><span class="dot" style="background:#f2c14e"></span>Grasa ${Math.round(f/sum*100)}%</span></div>`;
+}
+
+/* ===== Vistas ===== */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='view-list') renderList();
+}
+
+/* ===== Lista ===== */
+function renderList(){
+  const q = (document.getElementById('search').value||'').toLowerCase();
+  const chips = document.getElementById('chips');
+  const cats = ['Todas','Favoritas',...CATEGORIES.filter(c=>recipes.some(r=>r.category===c))];
+  chips.innerHTML = cats.map(c=>`<button class="chip ${currentFilter===c?'on':''}" onclick="currentFilter='${c}';renderList()">${c==='Favoritas'?'♥ Favoritas':esc(c)}</button>`).join('');
+  let list = recipes.slice().sort((a,b)=>(b.favorite-a.favorite)||(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  if(currentFilter==='Favoritas') list = list.filter(r=>r.favorite);
+  else if(currentFilter!=='Todas') list = list.filter(r=>r.category===currentFilter);
+  if(q) list = list.filter(r=>(r.title+' '+(r.ingredientsDetail||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q));
+  const box = document.getElementById('recipe-list');
+  if(!list.length){
+    box.innerHTML = `<div class="card empty"><div class="big">🧁</div><p>${recipes.length?'Ninguna receta coincide con tu búsqueda.':'Aún no hay recetas guardadas.'}</p><p>¡Escribe tu primera receta de postres!</p></div>`;
+    return;
+  }
+  box.innerHTML = list.map(r=>{
+    const m = calcMacros(r.ingredientsDetail, r.servings);
+    const ing = (r.ingredientsDetail||[]).map(i=>`${esc(i.name)} — ${esc(i.amount)} ${esc(i.unit||'g')}`).join(', ');
+    return `<div class="card recipe-card" onclick="openDetail(${r.id})">
+      ${r.photoUrl?`<img src="${esc(r.photoUrl)}" alt="">`:`<div class="thumb">🍰</div>`}
+      <div style="flex:1;min-width:0">
+        <h3>${esc(r.title)} <button class="fav" onclick="event.stopPropagation();toggleFav(${r.id})" title="Favorita">${r.favorite?'♥':'♡'}</button></h3>
+        <div class="meta">${esc(r.category)} · ⏱ ${r.timeMinutes||'?'} min · ${r.servings||'?'} porciones · ${Math.round(m.per.kcal)} kcal/porción</div>
+        <div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ing}</div>
+      </div></div>`;
+  }).join('');
+}
+function toggleFav(id){
+  const r = recipes.find(x=>x.id===id); if(!r) return;
+  r.favorite = !r.favorite; r.updatedAt = new Date().toISOString(); persist(); renderList();
+  if(document.getElementById('view-detail').classList.contains('active')) openDetail(id);
+}
+
+/* ===== Detalle ===== */
+let checkedIng = new Set(), checkedSteps = new Set();
+function openDetail(id){
+  const r = recipes.find(x=>x.id===id); if(!r) return;
+  checkedIng = new Set(); checkedSteps = new Set();
+  const m = calcMacros(r.ingredientsDetail, r.servings);
+  document.getElementById('detail').innerHTML = `
+    ${r.photoUrl?`<img class="detail-photo" src="${esc(r.photoUrl)}" alt="">`:''}
+    <h2>${esc(r.title)} <button class="fav" onclick="toggleFav(${r.id})">${r.favorite?'♥':'♡'}</button></h2>
+    <p class="note">${esc(r.category)} · ⏱ ${r.timeMinutes||'?'} min · ${r.servings||'?'} porciones</p>
+    <h2 style="margin-top:16px">Ingredientes</h2>
+    <p class="note">Toca para ir tachando mientras cocinas.</p>
+    ${(r.ingredientsDetail||[]).map((i,idx)=>`<label class="checkrow ${checkedIng.has(idx)?'done':''}" onclick="toggleCheck('ing',${idx},event)">
+      <input type="checkbox" ${checkedIng.has(idx)?'checked':''} onclick="event.preventDefault()">
+      <span><b>${esc(i.name)}</b> — ${esc(i.amount)} ${esc(i.unit||'g')}${i.brand?` <span class="note">(${esc(i.brand)})</span>`:''}${i.barcode?` <span class="badge">escaneado</span>`:''}</span></label>`).join('')}
+    <h2 style="margin-top:16px">Preparación</h2>
+    ${(r.steps||[]).map((s,idx)=>`<label class="checkrow ${checkedSteps.has(idx)?'done':''}" onclick="toggleCheck('step',${idx},event)">
+      <input type="checkbox" ${checkedSteps.has(idx)?'checked':''} onclick="event.preventDefault()">
+      <span><b>${idx+1}.</b> ${esc(s)}</span></label>`).join('')}
+    <h2 style="margin-top:16px">Conteo de macros</h2>
+    ${macroHTML(m, r.servings)}
+    <p class="note" style="margin-top:10px"><b>Qué aporta cada ingrediente:</b><br>${(r.ingredientsDetail||[]).map(i=>`• ${esc(i.name)}: ${Math.round((Number(i.kcalPer100)||0)*(Number(i.amount)||0)/100)} kcal`).join('<br>')}</p>
+    ${r.notes?`<h2 style="margin-top:16px">Notas</h2><p>${esc(r.notes)}</p>`:''}
+    <div class="toolbar">
+      <button class="btn btn-pink" onclick="openForm(${r.id})">✏️ Editar</button>
+      <button class="btn btn-danger" onclick="deleteRecipe(${r.id})">🗑️ Eliminar</button>
+    </div>`;
+  showView('view-detail');
+}
+function toggleCheck(kind, idx, ev){
+  ev.preventDefault();
+  const set = kind==='ing'?checkedIng:checkedSteps;
+  set.has(idx)?set.delete(idx):set.add(idx);
+  const rows = document.querySelectorAll('#detail .checkrow');
+  /* las filas de ingredientes van primero, luego las de pasos */
+  const ingCount = (recipes.find(x=>x.id===currentDetailId)||{ingredientsDetail:[]}).ingredientsDetail.length;
+  const row = rows[kind==='ing'?idx:ingCount+idx];
+  if(row){
+    row.classList.toggle('done', set.has(idx));
+    const cb = row.querySelector('input[type=checkbox]');
+    if(cb) cb.checked = set.has(idx);
+  }
+}
+let currentDetailId = null;
+const _openDetail = openDetail;
+openDetail = function(id){ currentDetailId = id; _openDetail(id); };
+function deleteRecipe(id){
+  const r = recipes.find(x=>x.id===id); if(!r) return;
+  if(!confirm(`¿Eliminar "${r.title}"?`)) return;
+  recipes = recipes.filter(x=>x.id!==id); persist(); showView('view-list');
+}
+
+/* ===== Formulario ===== */
+function blankIngredient(p){
+  return Object.assign({name:'',amount:100,unit:'g',kcalPer100:0,proteinPer100:0,carbsPer100:0,fatPer100:0,fiberPer100:0,sugarsPer100:0,source:'mano',brand:'',barcode:null}, p||{});
+}
+let formIngredients = [];
+let formSteps = [];
+
+function openForm(id){
+  editingId = id||null;
+  const r = id?recipes.find(x=>x.id===id):null;
+  document.getElementById('form-title').textContent = r?('Editar: '+r.title):'Nueva receta';
+  document.getElementById('f-title').value = r?r.title:'';
+  document.getElementById('f-category').value = r?r.category:'Pasteles';
+  document.getElementById('f-time').value = r?(r.timeMinutes||30):30;
+  document.getElementById('f-servings').value = r?(r.servings||8):8;
+  document.getElementById('f-notes').value = r?(r.notes||''):'';
+  document.getElementById('ocr-files').value=''; document.getElementById('ocr-progress').textContent='';
+  document.getElementById('barcode-manual').value=''; document.getElementById('barcode-status').textContent='';
+  formPhoto = r?r.photoUrl:null;
+  renderPhotoPreview();
+  formIngredients = r?JSON.parse(JSON.stringify(r.ingredientsDetail||[])):[blankIngredient()];
+  formSteps = r?r.steps.slice():[''];
+  renderIngredients(); renderSteps(); renderCommonChips(); updateMacroLive();
+  showView('view-form');
+}
+function renderPhotoPreview(){
+  const box = document.getElementById('photo-preview');
+  box.innerHTML = formPhoto?`<img src="${esc(formPhoto)}" style="max-width:220px;border-radius:12px"><br><button class="btn btn-ghost btn-small" style="margin-top:6px" onclick="formPhoto=null;renderPhotoPreview()">Quitar foto</button>`:'';
+}
+document.getElementById('f-photo').addEventListener('change', function(){
+  const f = this.files[0]; if(!f) return;
+  downscaleImage(f, 900, dataUrl=>{ formPhoto = dataUrl; renderPhotoPreview(); });
+});
+function downscaleImage(file, maxPx, cb){
+  const img = new Image();
+  img.onload = ()=>{
+    const scale = Math.min(1, maxPx/Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg',0.85));
+  };
+  img.src = URL.createObjectURL(file);
+}
+function renderCommonChips(){
+  document.getElementById('common-chips').innerHTML = COMMON.map(c=>
+    `<button class="chip" onclick="addCommon('${esc(c.name)}')">+ ${esc(c.name)}</button>`).join('');
+}
+function addCommon(name){
+  const c = COMMON.find(x=>x.name===name); if(!c) return;
+  formIngredients.push(blankIngredient({name:c.name,amount:100,unit:'g',kcalPer100:c.kcal,proteinPer100:c.protein,carbsPer100:c.carbs,fatPer100:c.fat,fiberPer100:c.fiber,sugarsPer100:c.sugars,source:'comun'}));
+  renderIngredients(); updateMacroLive();
+  document.getElementById('ingredients').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function addIngredient(){
+  formIngredients.push(blankIngredient());
+  renderIngredients(); updateMacroLive();
+  const cards = document.querySelectorAll('#ingredients .ing-card');
+  const last = cards[cards.length-1];
+  if(last){ last.scrollIntoView({behavior:'smooth',block:'center'}); const inp = last.querySelector('input'); if(inp) inp.focus(); }
+}
+function removeIngredient(i){ formIngredients.splice(i,1); if(!formIngredients.length) formIngredients.push(blankIngredient()); renderIngredients(); updateMacroLive(); }
+function renderIngredients(){
+  const box = document.getElementById('ingredients');
+  box.innerHTML = formIngredients.map((ing,i)=>{
+    const src = ing.source==='escaneado'?'escaneado':ing.source==='comun'?'común':'a mano';
+    return `<div class="ing-card">
+      <div class="row">
+        <input value="${esc(ing.name)}" placeholder="Ingrediente" data-i="${i}" data-f="name" oninput="ingInput(this)" style="flex:2">
+        <input type="number" min="0" value="${ing.amount}" data-i="${i}" data-f="amount" oninput="ingInput(this)" style="max-width:90px" placeholder="Cant.">
+        <select data-i="${i}" data-f="unit" onchange="ingInput(this)" style="max-width:80px">
+          ${['g','ml','cda','cdta','taza','pieza'].map(u=>`<option ${ing.unit===u?'selected':''}>${u}</option>`).join('')}
+        </select>
+      </div>
+      <p class="note" style="margin-top:6px">Macros por 100 g${ing.brand?` · ${esc(ing.brand)}`:''} <span class="badge">${src}</span></p>
+      <div class="macros">
+        <label>kcal<input type="number" min="0" step="0.1" value="${ing.kcalPer100}" data-i="${i}" data-f="kcalPer100" oninput="ingInput(this)"></label>
+        <label>Proteína g<input type="number" min="0" step="0.1" value="${ing.proteinPer100}" data-i="${i}" data-f="proteinPer100" oninput="ingInput(this)"></label>
+        <label>Carbos g<input type="number" min="0" step="0.1" value="${ing.carbsPer100}" data-i="${i}" data-f="carbsPer100" oninput="ingInput(this)"></label>
+        <label>Grasa g<input type="number" min="0" step="0.1" value="${ing.fatPer100}" data-i="${i}" data-f="fatPer100" oninput="ingInput(this)"></label>
+        <label>Fibra g<input type="number" min="0" step="0.1" value="${ing.fiberPer100}" data-i="${i}" data-f="fiberPer100" oninput="ingInput(this)"></label>
+        <label>Azúcares g<input type="number" min="0" step="0.1" value="${ing.sugarsPer100}" data-i="${i}" data-f="sugarsPer100" oninput="ingInput(this)"></label>
+      </div>
+      <button class="btn btn-ghost btn-small" style="margin-top:8px" onclick="removeIngredient(${i})">Quitar ingrediente</button>
+    </div>`;
+  }).join('');
+}
+function ingInput(el){
+  const i = Number(el.dataset.i), f = el.dataset.f;
+  formIngredients[i][f] = (f==='name'||f==='unit')?el.value:(Number(el.value)||0);
+  updateMacroLive();
+}
+function updateMacroLive(){
+  const servings = Number(document.getElementById('f-servings').value)||1;
+  const m = calcMacros(formIngredients, servings);
+  document.getElementById('macro-live').innerHTML = macroHTML(m, servings);
+}
+document.getElementById('f-servings').addEventListener('input', updateMacroLive);
+function addStep(){ formSteps.push(''); renderSteps(); const t=document.querySelectorAll('#steps textarea'); const l=t[t.length-1]; if(l){l.scrollIntoView({behavior:'smooth',block:'center'}); l.focus();} }
+function removeStep(i){ formSteps.splice(i,1); if(!formSteps.length) formSteps.push(''); renderSteps(); }
+function renderSteps(){
+  document.getElementById('steps').innerHTML = formSteps.map((s,i)=>`
+    <div style="display:flex;gap:8px;margin-bottom:8px;align-items:flex-start">
+      <span style="font-weight:700;padding-top:10px">${i+1}.</span>
+      <textarea rows="2" data-s="${i}" oninput="formSteps[${i}]=this.value" placeholder="Describe el paso…">${esc(s)}</textarea>
+      <button class="btn btn-ghost btn-small" style="margin-top:8px" onclick="removeStep(${i})">✕</button>
+    </div>`).join('');
+}
+function saveRecipe(){
+  const title = document.getElementById('f-title').value.trim();
+  if(!title){ alert('Ponle un nombre a tu receta'); document.getElementById('f-title').focus(); return; }
+  const ings = formIngredients.filter(i=>i.name.trim());
+  if(!ings.length){ alert('Agrega al menos un ingrediente'); return; }
+  const steps = formSteps.map(s=>s.trim()).filter(Boolean);
+  const data = {
+    title, category: document.getElementById('f-category').value,
+    timeMinutes: Number(document.getElementById('f-time').value)||0,
+    servings: Number(document.getElementById('f-servings').value)||1,
+    notes: document.getElementById('f-notes').value.trim(),
+    photoUrl: formPhoto, ingredientsDetail: ings, steps,
+    updatedAt: new Date().toISOString()
+  };
+  if(editingId){
+    const r = recipes.find(x=>x.id===editingId);
+    Object.assign(r, data);
+    persist(); openDetail(editingId);
+  } else {
+    data.id = uid(); data.favorite = false;
+    recipes.push(data); persist(); openDetail(data.id);
+  }
+}
+
+/* ===== Código de barras (Open Food Facts) ===== */
+async function lookupBarcode(code){
+  code = String(code||'').replace(/\D/g,'');
+  const st = document.getElementById('barcode-status');
+  if(!code){ st.textContent = 'Escribe un código de barras.'; return; }
+  st.textContent = 'Buscando en Open Food Facts…';
+  try{
+    const res = await fetch('https://world.openfoodfacts.org/api/v0/product/'+code+'.json');
+    const j = await res.json();
+    if(!j || j.status!==1 || !j.product){ st.textContent = 'No encontré ese código. Puedes agregarlo a mano con los datos de la etiqueta.'; return; }
+    const p = j.product, n = p.nutriments||{};
+    const per100 = (k)=> (n[k+'_100g']!=null?Number(n[k+'_100g']):0);
+    const name = (p.product_name||p.product_name_es||'Producto escaneado').trim();
+    formIngredients.push(blankIngredient({
+      name, amount:100, unit:'g',
+      kcalPer100: per100('energy-kcal') || Math.round((per100('energy')||0)/4.184),
+      proteinPer100: per100('proteins'), carbsPer100: per100('carbohydrates'),
+      fatPer100: per100('fat'), fiberPer100: per100('fiber'), sugarsPer100: per100('sugars'),
+      source:'escaneado', brand:(p.brands||'').split(',')[0]||'', barcode:code
+    }));
+    renderIngredients(); updateMacroLive();
+    st.textContent = '✓ Agregado: '+name+'. Revisa los gramos y los macros.';
+    document.getElementById('ingredients').scrollIntoView({behavior:'smooth'});
+  }catch(e){ st.textContent = 'No pude conectar con Open Food Facts. Revisa tu internet o agrega el producto a mano.'; }
+}
+async function startScanner(){
+  const video = document.getElementById('scanner-video');
+  const st = document.getElementById('barcode-status');
+  if(!('BarcodeDetector' in window)){ st.textContent = 'Este navegador no tiene detector de códigos. Usa la foto del código o escribe los números.'; return; }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    video.srcObject = scanStream; video.classList.remove('hidden');
+    document.getElementById('stop-scan').classList.remove('hidden');
+    st.textContent = 'Apunta la cámara al código de barras…';
+    const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
+    const tick = async ()=>{
+      if(!scanStream) return;
+      try{
+        const codes = await det.detect(video);
+        if(codes && codes.length){ stopScanner(); lookupBarcode(codes[0].rawValue); return; }
+      }catch(e){}
+      scanRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(e){ st.textContent = 'No pude abrir la cámara. Permite el acceso o usa la foto del código.'; }
+}
+function stopScanner(){
+  if(scanRaf) cancelAnimationFrame(scanRaf);
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+  const v = document.getElementById('scanner-video'); v.classList.add('hidden'); v.srcObject=null;
+  document.getElementById('stop-scan').classList.add('hidden');
+}
+async function scanBarcodePhoto(input){
+  const f = input.files[0]; if(!f) return;
+  const st = document.getElementById('barcode-status');
+  if(!('BarcodeDetector' in window)){ st.textContent = 'Este navegador no lee códigos de fotos. Escribe los números del código.'; return; }
+  st.textContent = 'Leyendo el código de la foto…';
+  try{
+    const bmp = await createImageBitmap(f);
+    const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
+    const codes = await det.detect(bmp);
+    if(codes && codes.length) lookupBarcode(codes[0].rawValue);
+    else st.textContent = 'No se ve el código en la foto. Intenta con más luz o escribe los números.';
+  }catch(e){ st.textContent = 'No pude leer el código de la foto.'; }
+}
+
+/* ===== Leer receta desde foto/captura (OCR) ===== */
+function loadTesseract(){
+  return new Promise((resolve, reject)=>{
+    if(window.Tesseract) return resolve(window.Tesseract);
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = ()=>resolve(window.Tesseract);
+    s.onerror = ()=>reject(new Error('No se pudo cargar el lector de texto. Revisa tu internet.'));
+    document.head.appendChild(s);
+  });
+}
+function parseRecipeText(text){
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const lower = lines.map(l=>l.toLowerCase());
+  const findIdx = (...words)=> lower.findIndex(l=>words.some(w=>l.includes(w)));
+  const ingIdx = findIdx('ingrediente');
+  const prepIdx = findIdx('preparación','preparacion','procedimiento','elaboración','instrucciones','paso a paso');
+  let title = lines[0]||'';
+  if(ingIdx>0) title = lines.slice(0,ingIdx).filter(l=>l.length>3).join(' ').slice(0,80) || title;
+  const ingLines = ingIdx>=0 ? lines.slice(ingIdx+1, prepIdx>ingIdx?prepIdx:undefined) : [];
+  const stepLines = prepIdx>=0 ? lines.slice(prepIdx+1) : [];
+  const qty = /^[\d¼½¾\/.,\s]*(g|gr|kg|ml|l|taza|tazas|cda|cdta|cucharada|cucharadita|pieza|piezas|pza)?\s*[de]*\s*/i;
+  const ingredients = ingLines.filter(l=>l.length>2 && !/^(ingredientes|para |nota)/i.test(l)).slice(0,30).map(l=>{
+    const m = l.match(/^([\d¼½¾\/.,]+)\s*(g|gr|kg|ml|l|taza|tazas|cda|cdta|cucharada|cucharadita|pieza|piezas|pza)?\s*(?:de\s+)?(.+)$/i);
+    if(m) return blankIngredient({name:(m[3]||l).trim(), amount:parseQty(m[1]), unit:unitOf(m[2])});
+    return blankIngredient({name:l.replace(qty,'').trim()||l, amount:100, unit:'g'});
+  });
+  const steps = stepLines.filter(l=>l.length>3).map(l=>l.replace(/^\d+[.)]\s*/,'').trim()).filter(Boolean).slice(0,30);
+  return {title, ingredients, steps};
+}
+function parseQty(s){
+  const map = {'¼':0.25,'½':0.5,'¾':0.75};
+  if(map[s]!=null) return map[s];
+  if(s.includes('/')){ const [a,b]=s.split('/'); return (Number(a)||0)/(Number(b)||1); }
+  return Number(String(s).replace(',','.'))||100;
+}
+function unitOf(u){
+  if(!u) return 'g';
+  u = u.toLowerCase();
+  if(u.startsWith('kg')) return 'g';
+  if(u==='l') return 'ml';
+  if(u.startsWith('taza')) return 'taza';
+  if(u.startsWith('cda')||u.startsWith('cucharada')) return 'cda';
+  if(u.startsWith('cdta')||u.startsWith('cucharadita')) return 'cdta';
+  if(u.startsWith('pieza')||u==='pza') return 'pieza';
+  return u;
+}
+async function readRecipeFromPhoto(){
+  const files = document.getElementById('ocr-files').files;
+  const prog = document.getElementById('ocr-progress');
+  if(!files.length){ prog.textContent = 'Primero elige una foto o captura.'; return; }
+  prog.textContent = 'Cargando lector de texto…';
+  try{
+    const T = await loadTesseract();
+    let allText = '';
+    for(let i=0;i<files.length;i++){
+      prog.textContent = `Leyendo foto ${i+1} de ${files.length}…`;
+      const r = await T.recognize(files[i], 'spa', {logger: m=>{ if(m.status==='recognizing text') prog.textContent = `Leyendo foto ${i+1} de ${files.length}… ${Math.round(m.progress*100)}%`; }});
+      allText += '\n' + (r.data.text||'');
+    }
+    const parsed = parseRecipeText(allText);
+    if(parsed.title) document.getElementById('f-title').value = parsed.title;
+    if(parsed.ingredients.length){ formIngredients = parsed.ingredients; renderIngredients(); }
+    if(parsed.steps.length){ formSteps = parsed.steps; renderSteps(); }
+    /* completar macros de ingredientes comunes que coincidan por nombre */
+    formIngredients.forEach(ing=>{
+      const c = COMMON.find(x=>ing.name.toLowerCase().includes(x.name.split(' ')[0].toLowerCase()) && x.name.toLowerCase().split(' ').slice(0,2).join(' ')===ing.name.toLowerCase().split(' ').slice(0,2).join(' '));
+      if(c && ing.kcalPer100===0){ ing.kcalPer100=c.kcal; ing.proteinPer100=c.protein; ing.carbsPer100=c.carbs; ing.fatPer100=c.fat; ing.fiberPer100=c.fiber; ing.sugarsPer100=c.sugars; ing.source='comun'; }
+    });
+    renderIngredients(); updateMacroLive();
+    prog.textContent = '✓ Leído. Revisa el formulario, corrige lo que haga falta y guarda.';
+  }catch(e){
+    prog.textContent = '✕ ' + (e.message||'No pude leer la foto. Intenta con una captura más nítida.');
+  }
+}
+
+/* ===== Inicio ===== */
+renderList();
+</script>
+</body>
+</html>
